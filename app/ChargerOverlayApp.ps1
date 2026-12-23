@@ -1,11 +1,11 @@
 ﻿<#
 .SYNOPSIS
-    BeyondZenith Charger Overlay — Windows 10/11 Control Panel & Synced Overlay Engine.
+    BeyondZenith Charger Overlay — Windows 10/11 Control Panel & Synced Overlay Engine (v1.1).
 .DESCRIPTION
     Plays a full-screen, click-through, transparent anime power-up overlay synced to
     the Windows audio hardware clock whenever your laptop switches from battery to AC.
-    Features a dark-glass WPF Control Panel, System Tray icon, instant preview, and
-    one-click Start with Windows toggle.
+    Features a dark-glass WPF Control Panel with Global Settings, hover tooltips,
+    System Tray icon, instant preview, and one-click Start with Windows toggle.
 #>
 
 $ErrorActionPreference = "Stop"
@@ -47,11 +47,11 @@ $RootDir = Split-Path -Parent $AppDir
 $AssetsDir = Join-Path $RootDir "assets"
 $ConfigPath = Join-Path $RootDir "config.json"
 $LogPath = Join-Path $RootDir "listener.log"
+$IconPath = Join-Path $AppDir "beyondzenith.ico"
 $InstallScript = Join-Path $AppDir "install-autostart.ps1"
 $UninstallScript = Join-Path $AppDir "uninstall-autostart.ps1"
 
 $TaskName = "BeyondZenithChargerOverlay"
-$LegacyTaskName = "ChargerRasenganSound"
 $ReleasesUrl = "https://github.com/naveenalt2026-cpu/charger-anime-overlay/releases/latest"
 $RepoUrl = "https://github.com/naveenalt2026-cpu/charger-anime-overlay"
 $InstagramUrl = "https://www.instagram.com/beyoundzenith/"
@@ -150,7 +150,6 @@ using System.IO;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Text;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -170,11 +169,8 @@ public static class Win32Native
     public const int HTTRANSPARENT     = -1;
 
     public const int SW_HIDE           = 0;
-    public const int SW_SHOWNOACTIVATE = 4;
 
     public static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
-    public const uint SWP_NOSIZE       = 0x0001;
-    public const uint SWP_NOMOVE       = 0x0002;
     public const uint SWP_NOACTIVATE   = 0x0010;
     public const uint SWP_SHOWWINDOW   = 0x0040;
 
@@ -1437,7 +1433,6 @@ public static class BeyondZenithIconFactory
                 }
             }
 
-            // Lightning bolt accent
             PointF[] bolt = new PointF[]
             {
                 new PointF(18.5f, 4.5f),
@@ -1473,12 +1468,12 @@ public static class BeyondZenithIconFactory
 
 [ChargerOverlayEngine]::EnableDpiAwareness()
 
-# Modern dark-glass WPF Control Panel XAML
+# Modern dark-glass WPF Control Panel XAML (v1.1: Global Settings + Dark ToolTips)
 [xml]$xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="BeyondZenith Charger Overlay"
-        Width="680" Height="560"
+        Width="680" Height="648"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -1488,6 +1483,37 @@ public static class BeyondZenithIconFactory
         SnapsToDevicePixels="True">
 
     <Window.Resources>
+        <!-- Styled Dark ToolTip -->
+        <Style TargetType="ToolTip">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="HasDropShadow" Value="True"/>
+            <Setter Property="Placement" Value="Top"/>
+            <Setter Property="VerticalOffset" Value="-6"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToolTip">
+                        <Border Background="#151C2C"
+                                BorderBrush="#33415C"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="11,7"
+                                MaxWidth="290"
+                                Margin="6">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="14" ShadowDepth="3" Opacity="0.55" Color="#000000"/>
+                            </Border.Effect>
+                            <TextBlock Text="{TemplateBinding Content}"
+                                       Foreground="#E5E9F2"
+                                       FontFamily="Segoe UI"
+                                       FontSize="11.5"
+                                       TextWrapping="Wrap"
+                                       LineHeight="16"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="IconBtn" TargetType="Button">
             <Setter Property="Width" Value="32"/>
             <Setter Property="Height" Value="32"/>
@@ -1497,6 +1523,8 @@ public static class BeyondZenithIconFactory
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FontSize" Value="13"/>
+            <Setter Property="ToolTipService.InitialShowDelay" Value="250"/>
+            <Setter Property="ToolTipService.ShowDuration" Value="8000"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -1515,30 +1543,32 @@ public static class BeyondZenithIconFactory
             </Setter>
         </Style>
 
-        <Style x:Key="ActionBtn" TargetType="Button">
-            <Setter Property="Height" Value="42"/>
+        <Style x:Key="SettingToggleBtn" TargetType="Button">
+            <Setter Property="Width" Value="148"/>
+            <Setter Property="Height" Value="36"/>
             <Setter Property="Background" Value="#131927"/>
             <Setter Property="Foreground" Value="#E5E9F2"/>
             <Setter Property="BorderBrush" Value="#242E44"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="ToolTipService.InitialShowDelay" Value="250"/>
+            <Setter Property="ToolTipService.ShowDuration" Value="8000"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" Padding="14,0">
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="18" Padding="12,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="BorderBrush" Value="#3E4E70"/>
-                                <Setter TargetName="bd" Property="Background" Value="#1B2336"/>
+                                <Setter TargetName="bd" Property="Opacity" Value="0.88"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.5"/>
+                                <Setter Property="Opacity" Value="0.45"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -1554,6 +1584,8 @@ public static class BeyondZenithIconFactory
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="ToolTipService.InitialShowDelay" Value="250"/>
+            <Setter Property="ToolTipService.ShowDuration" Value="8000"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -1562,10 +1594,10 @@ public static class BeyondZenithIconFactory
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Opacity" Value="0.9"/>
+                                <Setter TargetName="bd" Property="Opacity" Value="0.88"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="bd" Property="Opacity" Value="0.45"/>
+                                <Setter Property="Opacity" Value="0.45"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -1580,6 +1612,8 @@ public static class BeyondZenithIconFactory
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="ToolTipService.InitialShowDelay" Value="250"/>
+            <Setter Property="ToolTipService.ShowDuration" Value="8000"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -1603,18 +1637,17 @@ public static class BeyondZenithIconFactory
 
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="68"/>
+                <RowDefinition Height="66"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="52"/>
+                <RowDefinition Height="50"/>
             </Grid.RowDefinitions>
 
             <!-- Titlebar (draggable) -->
             <Border x:Name="TitleBar" Grid.Row="0" Background="Transparent" BorderBrush="#192030" BorderThickness="0,0,0,1" Padding="24,0,20,0">
                 <Grid>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <!-- BeyondZenith Peak Emblem -->
                         <Border Width="34" Height="34" CornerRadius="10" Background="#121826" BorderBrush="#2C3854" BorderThickness="1" Margin="0,0,12,0">
                             <Viewbox Width="20" Height="20">
                                 <Canvas Width="32" Height="32">
@@ -1634,125 +1667,162 @@ public static class BeyondZenithIconFactory
                         </Border>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="BeyondZenith" FontFamily="Segoe UI" FontSize="15.5" FontWeight="Bold" Foreground="#F3F5F9"/>
-                            <TextBlock Text="CHARGER ANIME OVERLAY  ·  V1.0" FontFamily="Consolas" FontSize="9.5" Foreground="#6F7C94"/>
+                            <TextBlock Text="CHARGER ANIME OVERLAY  ·  V1.1" FontFamily="Consolas" FontSize="9.5" Foreground="#6F7C94"/>
                         </StackPanel>
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <Button x:Name="BtnMinimize" Style="{StaticResource IconBtn}" Content="—" ToolTip="Minimize to system tray" Margin="0,0,8,0"/>
-                        <Button x:Name="BtnClose" Style="{StaticResource IconBtn}" Content="×" FontSize="16" ToolTip="Hide to system tray (keeps listening)"/>
+                        <Button x:Name="BtnMinimize" Style="{StaticResource IconBtn}" Content="—" Margin="0,0,8,0"
+                                ToolTip="Minimize window to your system tray (charger listener keeps running)."/>
+                        <Button x:Name="BtnClose" Style="{StaticResource IconBtn}" Content="×" FontSize="16"
+                                ToolTip="Hide window to your system tray — keeps listening for charger plug-in in the background."/>
                     </StackPanel>
                 </Grid>
             </Border>
 
             <!-- Status & Live Power Strip -->
-            <StackPanel Grid.Row="1" Margin="24,18,24,0">
-                <Border CornerRadius="14" Background="#111624" BorderBrush="#1F283D" BorderThickness="1" Padding="14,11">
+            <StackPanel Grid.Row="1" Margin="24,16,24,0">
+                <Border CornerRadius="14" Background="#111624" BorderBrush="#1F283D" BorderThickness="1" Padding="14,10">
                     <Grid>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Ellipse x:Name="StatusDot" Width="9" Height="9" Fill="#F59E0B" Margin="0,0,10,0"/>
                             <TextBlock x:Name="StatusText" Text="LOADING  ·  Preloading HD frames..." FontFamily="Consolas" FontSize="11.5" FontWeight="SemiBold" Foreground="#E5E9F2"/>
                         </StackPanel>
 
-                        <Border HorizontalAlignment="Right" CornerRadius="10" Background="#171E30" BorderBrush="#27324A" BorderThickness="1" Padding="10,4">
+                        <Border HorizontalAlignment="Right" CornerRadius="10" Background="#171E30" BorderBrush="#27324A" BorderThickness="1" Padding="10,4"
+                                ToolTip="Live laptop power &amp; battery status detected by Windows."
+                                ToolTipService.InitialShowDelay="250">
                             <TextBlock x:Name="PowerText" Text="Checking power..." FontFamily="Consolas" FontSize="11" Foreground="#A7B3C8"/>
                         </Border>
                     </Grid>
                 </Border>
 
-                <!-- Slim Async Preload Bar -->
                 <ProgressBar x:Name="LoadBar" Height="4" Minimum="0" Maximum="100" Value="10" Margin="2,8,2,0"
                              Background="#151C2C" Foreground="#38BDF8" BorderThickness="0"/>
             </StackPanel>
 
-            <!-- Mode Selector Cards -->
-            <Grid Grid.Row="2" Margin="24,18,24,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="16"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
+            <!-- Mode Selector Section -->
+            <Grid Grid.Row="2" Margin="24,16,24,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
 
-                <!-- Goku Card -->
-                <Border x:Name="CardGoku" Grid.Column="0" CornerRadius="18" Background="#121828" BorderBrush="#38BDF8" BorderThickness="1.8" Cursor="Hand" Padding="20">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="CHOOSE ANIMATION MODE" FontFamily="Consolas" FontSize="9.5" FontWeight="SemiBold" Foreground="#7A88A3" Margin="2,0,0,10"/>
 
-                        <Grid Grid.Row="0">
-                            <Border Width="48" Height="48" CornerRadius="14" Background="#0D253A" BorderBrush="#1F5B84" BorderThickness="1" HorizontalAlignment="Left">
-                                <TextBlock Text="⚡" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#38BDF8"/>
-                            </Border>
-                            <Border x:Name="BadgeGoku" HorizontalAlignment="Right" VerticalAlignment="Top" CornerRadius="10" Background="#0F2D42" BorderBrush="#38BDF8" BorderThickness="1" Padding="9,3">
-                                <TextBlock Text="ACTIVE" FontFamily="Consolas" FontSize="9.5" FontWeight="Bold" Foreground="#7DD3FC"/>
-                            </Border>
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Goku Card -->
+                    <Border x:Name="CardGoku" Grid.Column="0" CornerRadius="18" Background="#121828" BorderBrush="#38BDF8" BorderThickness="1.8" Cursor="Hand" Padding="18"
+                            ToolTip="Select Goku (Super Saiyan Blue) as the animation that plays when you plug in your charger."
+                            ToolTipService.InitialShowDelay="300" ToolTipService.ShowDuration="8000">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0">
+                                <Border Width="44" Height="44" CornerRadius="13" Background="#0D253A" BorderBrush="#1F5B84" BorderThickness="1" HorizontalAlignment="Left">
+                                    <TextBlock Text="⚡" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#38BDF8"/>
+                                </Border>
+                                <Border x:Name="BadgeGoku" HorizontalAlignment="Right" VerticalAlignment="Top" CornerRadius="10" Background="#0F2D42" BorderBrush="#38BDF8" BorderThickness="1" Padding="9,3">
+                                    <TextBlock Text="SELECTED" FontFamily="Consolas" FontSize="9" FontWeight="Bold" Foreground="#7DD3FC"/>
+                                </Border>
+                            </Grid>
+
+                            <StackPanel Grid.Row="1" Margin="0,14,0,12">
+                                <TextBlock Text="Goku" FontFamily="Segoe UI" FontSize="20" FontWeight="Bold" Foreground="#F3F5F9"/>
+                                <TextBlock Text="Super Saiyan Blue" FontFamily="Segoe UI" FontSize="13" FontWeight="SemiBold" Foreground="#38BDF8" Margin="0,2,0,8"/>
+                                <TextBlock Text="5.0s · Remastered sub-bass drop, blazing blue ki aura, stereo crackle &amp; smooth fade-out." TextWrapping="Wrap" FontFamily="Segoe UI" FontSize="11.5" Foreground="#92A0B8" LineHeight="17"/>
+                            </StackPanel>
+
+                            <Button x:Name="BtnPreviewGoku" Grid.Row="2" Style="{StaticResource PreviewBtn}" Background="#38BDF8" Content="▶  Preview Overlay"
+                                    ToolTip="Preview the full-screen Goku Blue overlay + sound right now without unplugging your charger."/>
                         </Grid>
+                    </Border>
 
-                        <StackPanel Grid.Row="1" Margin="0,18,0,14">
-                            <TextBlock Text="Goku" FontFamily="Segoe UI" FontSize="21" FontWeight="Bold" Foreground="#F3F5F9"/>
-                            <TextBlock Text="Super Saiyan Blue" FontFamily="Segoe UI" FontSize="13.5" FontWeight="SemiBold" Foreground="#38BDF8" Margin="0,2,0,10"/>
-                            <TextBlock Text="5.0s · Remastered sub-bass drop, blazing blue ki aura, stereo crackle &amp; smooth fade-out." TextWrapping="Wrap" FontFamily="Segoe UI" FontSize="12" Foreground="#92A0B8" LineHeight="18"/>
-                        </StackPanel>
+                    <!-- Naruto Card -->
+                    <Border x:Name="CardNaruto" Grid.Column="2" CornerRadius="18" Background="#121828" BorderBrush="#232D44" BorderThickness="1.5" Cursor="Hand" Padding="18"
+                            ToolTip="Select Naruto (Rasengan) as the animation that plays when you plug in your charger."
+                            ToolTipService.InitialShowDelay="300" ToolTipService.ShowDuration="8000">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
 
-                        <Button x:Name="BtnPreviewGoku" Grid.Row="2" Style="{StaticResource PreviewBtn}" Background="#38BDF8" Content="▶  Preview Overlay"/>
-                    </Grid>
-                </Border>
+                            <Grid Grid.Row="0">
+                                <Border Width="44" Height="44" CornerRadius="13" Background="#2B1A10" BorderBrush="#7A3E18" BorderThickness="1" HorizontalAlignment="Left">
+                                    <TextBlock Text="🌀" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#FB923C"/>
+                                </Border>
+                                <Border x:Name="BadgeNaruto" HorizontalAlignment="Right" VerticalAlignment="Top" CornerRadius="10" Background="#361E0D" BorderBrush="#F97316" BorderThickness="1" Padding="9,3" Visibility="Collapsed">
+                                    <TextBlock Text="SELECTED" FontFamily="Consolas" FontSize="9" FontWeight="Bold" Foreground="#FDBA74"/>
+                                </Border>
+                            </Grid>
 
-                <!-- Naruto Card -->
-                <Border x:Name="CardNaruto" Grid.Column="2" CornerRadius="18" Background="#121828" BorderBrush="#232D44" BorderThickness="1.5" Cursor="Hand" Padding="20">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="1" Margin="0,14,0,12">
+                                <TextBlock Text="Naruto" FontFamily="Segoe UI" FontSize="20" FontWeight="Bold" Foreground="#F3F5F9"/>
+                                <TextBlock Text="Rasengan" FontFamily="Segoe UI" FontSize="13" FontWeight="SemiBold" Foreground="#FB923C" Margin="0,2,0,8"/>
+                                <TextBlock Text="3.25s · Spinning chakra sphere eruption synced frame-for-frame with crisp Rasengan SFX." TextWrapping="Wrap" FontFamily="Segoe UI" FontSize="11.5" Foreground="#92A0B8" LineHeight="17"/>
+                            </StackPanel>
 
-                        <Grid Grid.Row="0">
-                            <Border Width="48" Height="48" CornerRadius="14" Background="#2B1A10" BorderBrush="#7A3E18" BorderThickness="1" HorizontalAlignment="Left">
-                                <TextBlock Text="🌀" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#FB923C"/>
-                            </Border>
-                            <Border x:Name="BadgeNaruto" HorizontalAlignment="Right" VerticalAlignment="Top" CornerRadius="10" Background="#361E0D" BorderBrush="#F97316" BorderThickness="1" Padding="9,3" Visibility="Collapsed">
-                                <TextBlock Text="ACTIVE" FontFamily="Consolas" FontSize="9.5" FontWeight="Bold" Foreground="#FDBA74"/>
-                            </Border>
+                            <Button x:Name="BtnPreviewNaruto" Grid.Row="2" Style="{StaticResource PreviewBtn}" Background="#F97316" Content="▶  Preview Overlay"
+                                    ToolTip="Preview the full-screen Naruto Rasengan overlay + sound right now without unplugging your charger."/>
                         </Grid>
-
-                        <StackPanel Grid.Row="1" Margin="0,18,0,14">
-                            <TextBlock Text="Naruto" FontFamily="Segoe UI" FontSize="21" FontWeight="Bold" Foreground="#F3F5F9"/>
-                            <TextBlock Text="Rasengan" FontFamily="Segoe UI" FontSize="13.5" FontWeight="SemiBold" Foreground="#FB923C" Margin="0,2,0,10"/>
-                            <TextBlock Text="3.25s · Spinning chakra sphere eruption synced frame-for-frame with crisp Rasengan SFX." TextWrapping="Wrap" FontFamily="Segoe UI" FontSize="12" Foreground="#92A0B8" LineHeight="18"/>
-                        </StackPanel>
-
-                        <Button x:Name="BtnPreviewNaruto" Grid.Row="2" Style="{StaticResource PreviewBtn}" Background="#F97316" Content="▶  Preview Overlay"/>
-                    </Grid>
-                </Border>
+                    </Border>
+                </Grid>
             </Grid>
 
-            <!-- Controls Row -->
-            <Grid Grid.Row="3" Margin="24,18,24,14">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
+            <!-- Dedicated Full-Width Global Settings Card -->
+            <Border Grid.Row="3" Margin="24,18,24,16" CornerRadius="16" Background="#101522" BorderBrush="#1F283D" BorderThickness="1" Padding="18,14">
+                <StackPanel>
+                    <TextBlock Text="GLOBAL SETTINGS  ·  APPLIES TO ANY SELECTED MODE" FontFamily="Consolas" FontSize="9.5" FontWeight="SemiBold" Foreground="#7A88A3" Margin="0,0,0,12"/>
 
-                <Button x:Name="BtnTogglePause" Grid.Column="0" Style="{StaticResource ActionBtn}" Content="●  Listener Active (Click to Pause)"/>
-                <Button x:Name="BtnToggleAutoStart" Grid.Column="2" Style="{StaticResource ActionBtn}" Content="○  Start with Windows: OFF"/>
-            </Grid>
+                    <!-- Row A: Charger Plug-In Trigger -->
+                    <Grid Margin="0,0,0,12">
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,164,0">
+                            <TextBlock Text="Charger Plug-In Trigger" FontFamily="Segoe UI" FontSize="13" FontWeight="SemiBold" Foreground="#F3F5F9"/>
+                            <TextBlock Text="Automatically plays your active overlay when AC power connects" FontFamily="Segoe UI" FontSize="11.5" Foreground="#8391AB" Margin="0,1,0,0"/>
+                        </StackPanel>
+                        <Button x:Name="BtnTogglePause" Style="{StaticResource SettingToggleBtn}" HorizontalAlignment="Right" VerticalAlignment="Center" Content="●  Active"/>
+                    </Grid>
+
+                    <Border Height="1" Background="#1B2336" Margin="0,0,0,12"/>
+
+                    <!-- Row B: Start with Windows -->
+                    <Grid>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,164,0">
+                            <TextBlock Text="Start with Windows" FontFamily="Segoe UI" FontSize="13" FontWeight="SemiBold" Foreground="#F3F5F9"/>
+                            <TextBlock Text="Launches silently in the system tray whenever you sign in" FontFamily="Segoe UI" FontSize="11.5" Foreground="#8391AB" Margin="0,1,0,0"/>
+                        </StackPanel>
+                        <Button x:Name="BtnToggleAutoStart" Style="{StaticResource SettingToggleBtn}" HorizontalAlignment="Right" VerticalAlignment="Center" Content="○  Disabled"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
 
             <!-- Footer Row -->
             <Border Grid.Row="4" BorderBrush="#192030" BorderThickness="0,1,0,0" Padding="24,0">
                 <Grid>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="BtnInstagram" Style="{StaticResource LinkBtn}" Content="Instagram @beyoundzenith ↗" Margin="0,0,18,0"/>
-                        <Button x:Name="BtnGitHub" Style="{StaticResource LinkBtn}" Content="GitHub ↗"/>
+                        <Button x:Name="BtnInstagram" Style="{StaticResource LinkBtn}" Content="Instagram @beyoundzenith ↗" Margin="0,0,18,0"
+                                ToolTip="Open @beyoundzenith on Instagram in your browser."/>
+                        <Button x:Name="BtnGitHub" Style="{StaticResource LinkBtn}" Content="GitHub ↗"
+                                ToolTip="View open-source code and releases on GitHub."/>
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <Button x:Name="BtnUninstall" Style="{StaticResource LinkBtn}" Content="Uninstall" Margin="0,0,16,0" ToolTip="Disable auto-start and quit"/>
-                        <Button x:Name="BtnQuit" Style="{StaticResource LinkBtn}" Content="Quit App" Foreground="#FCA5A5" ToolTip="Stop listening and exit"/>
+                        <Button x:Name="BtnUninstall" Style="{StaticResource LinkBtn}" Content="Uninstall" Margin="0,0,16,0"
+                                ToolTip="Disable Start with Windows, remove Desktop/Start Menu shortcuts, and quit the app."/>
+                        <Button x:Name="BtnQuit" Style="{StaticResource LinkBtn}" Content="Quit App" Foreground="#FCA5A5"
+                                ToolTip="Stop listening for charger events and exit the app completely."/>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -1789,13 +1859,13 @@ $btnQuit          = $window.FindName("BtnQuit")
 # Create engine
 $engine = New-Object ChargerOverlayEngine($InitialMode, $ConfigPath, $LogPath, $GokuWav, $GokuFrames, $NarutoWav, $NarutoFrames)
 
-# Automated smoke-test mode (verifies C# compilation, WPF XAML, tray icon factory, and RSGF asset headers)
+# Automated smoke-test mode
 if ($SmokeTest) {
     $headers = $engine.VerifyAssetHeaders()
-    $icon = [BeyondZenithIconFactory]::CreateTrayIcon()
+    $icon = if (Test-Path -LiteralPath $IconPath) { New-Object System.Drawing.Icon($IconPath) } else { [BeyondZenithIconFactory]::CreateTrayIcon() }
     $icon.Dispose()
     $engine.Dispose()
-    Write-Output "SMOKE_TEST_OK | Mode=$InitialMode | $headers"
+    Write-Output "SMOKE_TEST_OK | Version=1.1.0 | Mode=$InitialMode | $headers"
     exit 0
 }
 
@@ -1814,13 +1884,11 @@ if ($TestMode) {
     exit 0
 }
 
-# Helper for autostart state
 function Test-AutoStartEnabled {
     $t = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
     return ($null -ne $t)
 }
 
-# Color brush helper
 function New-Brush([string]$Hex) {
     return (New-Object System.Windows.Media.BrushConverter).ConvertFromString($Hex)
 }
@@ -1842,9 +1910,13 @@ $brushAmberBg      = New-Brush "#261E10"
 $brushAmberBd      = New-Brush "#6B4E16"
 $brushAmberFg      = New-Brush "#FCD34D"
 
-# System Tray Icon
+# System Tray Icon (use custom .ico if present)
 $trayIcon = New-Object System.Windows.Forms.NotifyIcon
-$trayIcon.Icon = [BeyondZenithIconFactory]::CreateTrayIcon()
+if (Test-Path -LiteralPath $IconPath) {
+    $trayIcon.Icon = New-Object System.Drawing.Icon($IconPath)
+} else {
+    $trayIcon.Icon = [BeyondZenithIconFactory]::CreateTrayIcon()
+}
 $trayIcon.Text = "BeyondZenith Charger Overlay"
 $trayIcon.Visible = $true
 
@@ -1855,7 +1927,7 @@ $miGoku      = $trayMenu.Items.Add("Goku (Super Saiyan Blue)")
 $miNaruto    = $trayMenu.Items.Add("Naruto (Rasengan)")
 $trayMenu.Items.Add("-") | Out-Null
 $miPreview   = $trayMenu.Items.Add("Preview Active Overlay")
-$miPause     = $trayMenu.Items.Add("Pause Listener")
+$miPause     = $trayMenu.Items.Add("Pause Charger Trigger")
 $miAutoStart = $trayMenu.Items.Add("Start with Windows")
 $trayMenu.Items.Add("-") | Out-Null
 $miQuit      = $trayMenu.Items.Add("Quit")
@@ -1893,7 +1965,7 @@ function Update-UiState {
     $miGoku.Checked = ($mode -eq "goku")
     $miNaruto.Checked = ($mode -eq "naruto")
     $miAutoStart.Checked = $script:AutoStartEnabled
-    $miPause.Text = if ($paused) { "Resume Listener" } else { "Pause Listener" }
+    $miPause.Text = if ($paused) { "Resume Charger Trigger" } else { "Pause Charger Trigger" }
     $miPreview.Enabled = $loaded -and (-not $playing)
 
     # Preview buttons
@@ -1925,38 +1997,42 @@ function Update-UiState {
     }
     else {
         $statusDot.Fill = $brushEmerald
-        $statusText.Text = "ACTIVE  ·  Listening for Charger"
+        $statusText.Text = "ACTIVE  ·  Listening for Charger (" + $mode.ToUpperInvariant() + ")"
         $loadBar.Visibility = [System.Windows.Visibility]::Collapsed
     }
 
     $powerText.Text = $engine.PowerSummary
 
-    # Pause button style
+    # Global Setting A: Charger Plug-In Trigger
     if ($paused) {
-        $btnTogglePause.Content = "⏸  Listener Paused (Click to Resume)"
+        $btnTogglePause.Content = "⏸  Paused"
         $btnTogglePause.Background = $brushAmberBg
         $btnTogglePause.BorderBrush = $brushAmberBd
         $btnTogglePause.Foreground = $brushAmberFg
+        $btnTogglePause.ToolTip = "Global setting: Charger detection is PAUSED. Click to resume triggering overlays when you plug in your charger."
     }
     else {
-        $btnTogglePause.Content = "●  Listener Active (Click to Pause)"
+        $btnTogglePause.Content = "●  Active"
         $btnTogglePause.Background = $brushGreenBg
         $btnTogglePause.BorderBrush = $brushGreenBd
         $btnTogglePause.Foreground = $brushGreenFg
+        $btnTogglePause.ToolTip = "Global setting: Charger detection is ON. Click to temporarily pause overlays when plugging in (app stays open)."
     }
 
-    # Auto-start button style
+    # Global Setting B: Start with Windows
     if ($script:AutoStartEnabled) {
-        $btnToggleAuto.Content = "✓  Start with Windows: ON"
+        $btnToggleAuto.Content = "✓  Enabled"
         $btnToggleAuto.Background = $brushGreenBg
         $btnToggleAuto.BorderBrush = $brushGreenBd
         $btnToggleAuto.Foreground = $brushGreenFg
+        $btnToggleAuto.ToolTip = "Global setting: Auto-start is ON. Click to stop launching automatically when Windows starts."
     }
     else {
-        $btnToggleAuto.Content = "○  Start with Windows: OFF"
+        $btnToggleAuto.Content = "○  Disabled"
         $btnToggleAuto.Background = $brushNeutralBg
         $btnToggleAuto.BorderBrush = $brushNeutralBd
         $btnToggleAuto.Foreground = $brushNeutralFg
+        $btnToggleAuto.ToolTip = "Global setting: Click to automatically start this app silently in your system tray every time Windows starts."
     }
 }
 
@@ -2031,13 +2107,13 @@ $btnGitHub.Add_Click({ Start-Process $RepoUrl })
 
 $btnUninstall.Add_Click({
     $confirm = [System.Windows.Forms.MessageBox]::Show(
-        "Remove 'Start with Windows' and quit BeyondZenith Charger Overlay?`r`n`r`nAfter closing, you can delete the extracted folder to completely uninstall.",
+        "Remove 'Start with Windows' and Desktop/Start Menu shortcuts, then quit BeyondZenith Charger Overlay?`r`n`r`nAfter closing, you can delete the install folder to finish uninstalling.",
         "Uninstall BeyondZenith Charger Overlay",
         [System.Windows.Forms.MessageBoxButtons]::YesNo,
         [System.Windows.Forms.MessageBoxIcon]::Question
     )
     if ($confirm -eq [System.Windows.Forms.DialogResult]::Yes) {
-        try { & $UninstallScript -KeepRunning | Out-Null } catch { }
+        try { & $UninstallScript -KeepRunning -RemoveShortcuts | Out-Null } catch { }
         $script:AllowRealClose = $true
         $window.Close()
     }

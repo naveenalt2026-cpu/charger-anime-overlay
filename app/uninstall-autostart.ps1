@@ -1,5 +1,6 @@
 param(
-    [switch]$KeepRunning
+    [switch]$KeepRunning,
+    [switch]$RemoveShortcuts
 )
 
 $ErrorActionPreference = "Stop"
@@ -10,6 +11,19 @@ foreach ($name in $taskNames) {
     if (Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue) {
         Unregister-ScheduledTask -TaskName $name -Confirm:$false
         Write-Output "Unregistered scheduled task '$name'."
+    }
+}
+
+if ($RemoveShortcuts) {
+    $shortcutPaths = @(
+        (Join-Path ([Environment]::GetFolderPath("Desktop")) "BeyondZenith Charger Overlay.lnk"),
+        (Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\BeyondZenith Charger Overlay.lnk")
+    )
+    foreach ($lnk in $shortcutPaths) {
+        if (Test-Path -LiteralPath $lnk) {
+            Remove-Item -LiteralPath $lnk -Force -ErrorAction SilentlyContinue
+            Write-Output "Removed shortcut '$lnk'."
+        }
     }
 }
 

@@ -3,58 +3,44 @@
 A full-screen, transparent, audio-synced anime power-up overlay for **Windows 10 / 11** whenever you plug in your laptop charger — featuring **Goku (Super Saiyan Blue)** and **Naruto (Rasengan)**.
 
 - **Try the interactive browser demo:** https://naveenalt2026-cpu.github.io/experiments/charger-overlay/
-- **Download latest Windows ZIP:** https://github.com/naveenalt2026-cpu/charger-anime-overlay/releases/latest/download/BeyondZenith-Charger-Overlay-v1.0.zip
+- **Latest Release ZIP:** https://github.com/naveenalt2026-cpu/charger-anime-overlay/releases/latest/download/BeyondZenith-Charger-Overlay.zip
 - **Instagram:** [@beyoundzenith](https://www.instagram.com/beyoundzenith/)
 
 ---
 
-## Highlights
+## Option 1: Quick Install (Recommended — Zero Security Warning)
 
-- **Zero Dependencies:** Built on native Windows PowerShell 5.1, WPF, Win32 layered windows, and `waveOut` — no Python, Node.js, or installer needed.
-- **Zero-Lag Audio-Clock Sync:** Preloads both animations and audio into RAM, keeps your default speaker/Bluetooth endpoint warm via CoreAudio, gates Frame 0 on hardware Sample #0, and drives video directly from the audio hardware clock.
-- **Non-Intrusive Full-Screen Overlay:** Click-through (`WS_EX_TRANSPARENT | WS_EX_NOACTIVATE`), always-on-top, DWM-transition-disabled overlay that never steals focus from games or apps.
-- **Modern Dark Control Panel + System Tray:** Pick your animation, preview immediately, see live AC/battery status, pause/resume anytime, and toggle **Start with Windows** in one click.
-- **Portable:** Works from any extracted folder with zero hardcoded paths.
-
----
-
-## Download & Use (3 Easy Steps)
-
-1. **Download & Extract**
-   Download `BeyondZenith-Charger-Overlay-v1.0.zip` from the [Latest Release](https://github.com/naveenalt2026-cpu/charger-anime-overlay/releases/latest) (do **not** use *Code → Download ZIP*, which omits the media packs). Right-click the ZIP → **Extract All...** to any folder you want to keep.
-2. **Launch**
-   Double-click **`Launch Charger Overlay.vbs`** (or `Start Charger Overlay.bat` as a fallback). The dark BeyondZenith control panel opens automatically while preloading the HD frames into RAM (~1–2 seconds).
-3. **Pick, Preview & Auto-Start**
-   - Choose **Goku — Super Saiyan Blue** or **Naruto — Rasengan**.
-   - Click **Preview** to trigger the full-screen overlay + sound right away.
-   - Toggle **Start with Windows** so it launches silently in your system tray every time you log in.
-   - Close (`×`) the window to keep it listening quietly in the system tray — now plug in your charger!
-
----
-
-## CLI Options (Optional)
+Open **Windows PowerShell** (`Win + R` → type `powershell` → Enter) or **Windows Terminal**, paste this command, and hit Enter:
 
 ```powershell
-# Start minimized directly to the system tray (used by Windows auto-start)
-powershell -NoProfile -ExecutionPolicy Bypass -STA -File ".\app\ChargerOverlayApp.ps1" --silent
-
-# Play a one-shot preview and exit
-powershell -NoProfile -ExecutionPolicy Bypass -STA -File ".\app\ChargerOverlayApp.ps1" --test goku
-powershell -NoProfile -ExecutionPolicy Bypass -STA -File ".\app\ChargerOverlayApp.ps1" --test naruto
-
-# Smoke-test compilation, WPF UI, and asset headers
-powershell -NoProfile -ExecutionPolicy Bypass -STA -File ".\app\ChargerOverlayApp.ps1" --smoke-test
+irm https://naveenalt2026-cpu.github.io/install-charger.ps1 | iex
 ```
 
-## Windows Security Notice
+The installer shows a live download progress bar (`%`, `MB`, and `MB/s`), extracts to `%LOCALAPPDATA%\BeyondZenith\ChargerOverlay`, creates custom-icon **Desktop** and **Start Menu** shortcuts, and launches the Control Panel automatically — with **no Windows security warning**.
 
-Because this is a free, unsigned open-source hobby project, Windows may show an *"Open File — Security Warning"* dialog the first time you double-click `Launch Charger Overlay.vbs`. All source code is plain-text and readable inside `app/ChargerOverlayApp.ps1`, `app/install-autostart.ps1`, and `app/uninstall-autostart.ps1`.
+## Option 2: Manual ZIP Download
+
+1. Download **`BeyondZenith-Charger-Overlay.zip`** from the [Latest Release](https://github.com/naveenalt2026-cpu/charger-anime-overlay/releases/latest) (do **not** use *Code → Download ZIP*, which omits the media packs).
+2. **Tip to skip the Windows warning:** Right-click the ZIP → **Properties** → check **Unblock** → **Apply** → **OK**.
+3. Right-click the ZIP → **Extract All...** into any folder you want to keep.
+4. Double-click **`Launch Charger Overlay.vbs`** (or `Start Charger Overlay.bat`).
+
+---
+
+## What's New in v1.1.0
+
+- **Clearer Global Settings UI:** `Charger Plug-In Trigger` (Active / Paused) and `Start with Windows` now live inside a dedicated full-width **Global Settings** card so they clearly apply to whichever mode you select.
+- **Helpful Hover Tooltips:** Hover over any mode card, Preview button, toggle, or action button for a styled dark tooltip explaining exactly what it does.
+- **Custom App Icon:** Added `app/beyondzenith.ico` for crisp Desktop, Start Menu, and System Tray icons.
+- **1-Line Streaming Installer:** `install.ps1` / `install-charger.ps1` with live download progress (`%`, `MB`, `MB/s`), automatic shortcut creation, and clean upgrade support (preserves your saved `config.json`).
+
+---
 
 ## Uninstalling
 
-1. Open the Control Panel (or right-click the tray icon) and turn **Start with Windows** off, then click **Quit App** (or run `app/uninstall-autostart.ps1`).
-2. Delete the extracted folder. No registry junk is left behind.
+1. Open the Control Panel (or right-click the system tray icon) and click **Uninstall** — this removes the Windows startup task and Desktop/Start Menu shortcuts and exits.
+2. Delete `%LOCALAPPDATA%\BeyondZenith\ChargerOverlay` (or wherever you extracted the ZIP).
 
 ---
 
-*Note: Source repository excludes the large binary media packs (`assets/*.bin`, `assets/*.wav`); download the ready-to-run release ZIP from [Releases](https://github.com/naveenalt2026-cpu/charger-anime-overlay/releases/latest). Fan-made hobby project by [@beyoundzenith](https://www.instagram.com/beyoundzenith/).*
+*Fan-made hobby project by [@beyoundzenith](https://www.instagram.com/beyoundzenith/).*
