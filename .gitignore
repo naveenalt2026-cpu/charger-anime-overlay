@@ -1,0 +1,9 @@
+# Runtime large media packs are distributed via GitHub Releases ZIP
+assets/*.bin
+assets/*.wav
+
+# Build outputs & runtime logs
+dist/
+*.log
+app/*.log
+__pycache__/
